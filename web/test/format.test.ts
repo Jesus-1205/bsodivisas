@@ -3,7 +3,7 @@ import { formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } fr
 
 describe("formatters", () => {
   it("formatea USD", () => {
-    expect(formatUsd(85.457)).toBe("US$ 85,46");
+    expect(formatUsd(85.457)).toBe("USD 85,46");
   });
 
   it("formatea VES", () => {
