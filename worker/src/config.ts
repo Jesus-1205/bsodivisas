@@ -1,0 +1,10 @@
+export const SNAPSHOT_KEY = "rates:snapshot:v1";
+export const SNAPSHOT_TTL_SECONDS = 60 * 60 * 24 * 30;
+export const FETCH_TIMEOUT_MS = 4000;
+export const OFFICIAL_REFRESH_MS = 6 * 60 * 60 * 1000;
+export const PARALLEL_REFRESH_MS = 120 * 1000;
+export const OFFICIAL_STALE_MS = 24 * 60 * 60 * 1000;
+export const PARALLEL_STALE_MS = 10 * 60 * 1000;
+export const DOLARAPI_COTIZACIONES_URL = "https://ve.dolarapi.com/v1/cotizaciones";
+export const DOLARAPI_PARALELO_URL = "https://ve.dolarapi.com/v1/dolares/paralelo";
+export const CRIPTOYA_PARALELO_URL = "https://criptoya.com/api/binancep2p/USDT/VES/50";
