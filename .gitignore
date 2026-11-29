@@ -8,6 +8,7 @@ build/
 
 # Cloudflare Workers & Wrangler
 .wrangler/
+.superpowers/
 .dev.vars
 .dev.vars.*
 worker/worker-configuration.d.ts
