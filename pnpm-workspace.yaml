@@ -1,0 +1,7 @@
+packages:
+  - "web"
+  - "worker"
+allowBuilds:
+  esbuild: false
+  sharp: false
+  workerd: false
