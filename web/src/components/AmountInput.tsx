@@ -1,156 +1,67 @@
-import type { BaseCurrency, RateOverrides } from "../types";
+import type { BaseCurrency, RateOverrides, RatesMap, RateKey } from "../types";
 
-export interface AmountInputProps {
+interface AmountInputProps {
   base: BaseCurrency;
   onBaseChange: (base: BaseCurrency) => void;
-  amountStr: string;
+  rawAmount: string;
   onAmountChange: (val: string) => void;
-  altDivisaStr: string;
+  rawAltDivisa: string;
   onAltDivisaChange: (val: string) => void;
+  rates: RatesMap | null;
   overrides: RateOverrides;
-  onOverridesChange: (overrides: RateOverrides) => void;
+  onOverrideChange: (key: RateKey, val: number | null) => void;
+  onResetOverrides: () => void;
 }
 
 export function AmountInput({
   base,
   onBaseChange,
-  amountStr,
+  rawAmount,
   onAmountChange,
-  altDivisaStr,
+  rawAltDivisa,
   onAltDivisaChange,
+  rates,
   overrides,
-  onOverridesChange,
+  onOverrideChange,
+  onResetOverrides,
 }: AmountInputProps) {
-  const isCustom = overrides.officialUsd !== null || overrides.officialEur !== null || overrides.parallel !== null;
+  const hasOverrides = Object.values(overrides).some((v) => v !== null && v !== undefined);
 
   return (
-    <div className="card" style={{ gap: "16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <label htmlFor="base-currency-select" style={{ fontSize: "14px", color: "var(--text-muted)", fontWeight: 500 }}>
-          Moneda de referencia
-        </label>
+    <div className="card input-group" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px" }}>
+      <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
         <select
-          id="base-currency-select"
-          aria-label="Moneda de referencia"
           value={base}
           onChange={(e) => onBaseChange(e.target.value as BaseCurrency)}
-          style={{ width: "130px", fontSize: "14px", padding: "6px 10px" }}
+          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid var(--card-border)", borderRadius: "8px", padding: "8px", color: "white" }}
         >
           <option value="USD_BCV">USD BCV</option>
           <option value="EUR_BCV">EUR BCV</option>
           <option value="VES">Bolívares (Bs)</option>
         </select>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <label htmlFor="amount-input" style={{ fontSize: "13px", color: "var(--text-dim)" }}>
-            {base === "USD_BCV" ? "Monto en USD (etiqueta BCV / comercio)" : base === "EUR_BCV" ? "Monto en EUR (etiqueta BCV / comercio)" : "Monto total en Bolívares (Bs)"}
-          </label>
-          <button
-            type="button"
-            onClick={() => onAmountChange("")}
-            style={{ fontSize: "12px", color: "var(--emerald)", padding: "2px 6px" }}
-          >
-            Limpiar
-          </button>
-        </div>
-        <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-          <input
-            id="amount-input"
-            type="text"
-            inputMode="decimal"
-            placeholder={base === "VES" ? "Bs 0,00" : "$ 0,00"}
-            value={amountStr}
-            onChange={(e) => onAmountChange(e.target.value)}
-            className="tabular-nums"
-            style={{ width: "100%", fontSize: "28px", fontWeight: 600, padding: "12px 40px 12px 16px" }}
-          />
-        </div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        <label htmlFor="alt-divisa-input" style={{ fontSize: "13px", color: "var(--text-dim)" }}>
-          Precio alternativo directo en divisa USD (opcional)
-        </label>
         <input
-          id="alt-divisa-input"
           type="text"
           inputMode="decimal"
-          placeholder="Ej. 20 (si el comercio pide $20 exactos)"
-          value={altDivisaStr}
-          onChange={(e) => onAltDivisaChange(e.target.value)}
-          className="tabular-nums"
-          style={{ fontSize: "15px", padding: "10px 14px" }}
+          aria-label="Monto en USD"
+          placeholder="0.00"
+          value={rawAmount}
+          onChange={(e) => onAmountChange(e.target.value)}
+          style={{ flex: 1, background: "rgba(255,255,255,0.03)", border: "1px solid var(--card-border)", borderRadius: "8px", padding: "8px 12px", fontSize: "20px", color: "white" }}
         />
       </div>
-
-      <details style={{ borderTop: "1px solid var(--border)", paddingTop: "12px" }}>
-        <summary style={{ fontSize: "13px", color: "var(--text-muted)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span>
-            Ajustar tasas manualmente{" "}
-            {isCustom && <span style={{ color: "var(--amber)" }}>(Personalizadas)</span>}
-          </span>
-          <span style={{ fontSize: "11px", color: "var(--text-dim)" }}>▼</span>
-        </summary>
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "12px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
-            <div>
-              <label htmlFor="manual-usd-bcv" style={{ fontSize: "11px", color: "var(--text-dim)" }}>USD BCV</label>
-              <input
-                id="manual-usd-bcv"
-                type="text"
-                inputMode="decimal"
-                placeholder="926.3592"
-                value={overrides.officialUsd ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value ? Number(e.target.value) : null;
-                  onOverridesChange({ ...overrides, officialUsd: Number.isNaN(val) ? null : val });
-                }}
-                style={{ width: "100%", fontSize: "13px", padding: "6px 8px" }}
-              />
-            </div>
-            <div>
-              <label htmlFor="manual-eur-bcv" style={{ fontSize: "11px", color: "var(--text-dim)" }}>EUR BCV</label>
-              <input
-                id="manual-eur-bcv"
-                type="text"
-                inputMode="decimal"
-                placeholder="1016.8644"
-                value={overrides.officialEur ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value ? Number(e.target.value) : null;
-                  onOverridesChange({ ...overrides, officialEur: Number.isNaN(val) ? null : val });
-                }}
-                style={{ width: "100%", fontSize: "13px", padding: "6px 8px" }}
-              />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="manual-parallel-ask" style={{ fontSize: "11px", color: "var(--text-dim)" }}>Paralelo P2P (Ask)</label>
-            <input
-              id="manual-parallel-ask"
-              type="text"
-              inputMode="decimal"
-              placeholder="1084"
-              value={overrides.parallel ?? ""}
-              onChange={(e) => {
-                const val = e.target.value ? Number(e.target.value) : null;
-                onOverridesChange({ ...overrides, parallel: Number.isNaN(val) ? null : val });
-              }}
-              style={{ width: "100%", fontSize: "13px", padding: "6px 8px" }}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => onOverridesChange({ officialUsd: null, officialEur: null, parallel: null })}
-            className="btn"
-            style={{ fontSize: "12px", height: "32px", alignSelf: "flex-start", color: "var(--amber)" }}
-          >
-            Restablecer tasas automáticas
-          </button>
-        </div>
-      </details>
+      
+      <div className="secondary-input-row" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "13px", color: "var(--text-muted)", background: "rgba(255, 255, 255, 0.02)", padding: "8px 12px", borderRadius: "8px", border: "1px dashed var(--card-border)" }}>
+        <span>Oferta alternativa en divisa ($)</span>
+        <input
+          type="text"
+          inputMode="decimal"
+          style={{ background: "rgba(255, 255, 255, 0.05)", border: "1px solid var(--card-border)", borderRadius: "6px", padding: "4px 8px", width: "100px", textAlign: "right", fontSize: "14px", color: "white" }}
+          placeholder="Opcional"
+          value={rawAltDivisa}
+          onChange={(e) => onAltDivisaChange(e.target.value)}
+          aria-label="Oferta alternativa en divisa"
+        />
+      </div>
     </div>
   );
 }

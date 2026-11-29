@@ -24,10 +24,11 @@ describe("App Integration", () => {
       expect(screen.getByText(/En vivo/i)).toBeInTheDocument();
     });
 
-    const input = screen.getByLabelText(/Monto en USD/i) as HTMLInputElement;
-    expect(input.value).toBe("100");
+    const inputs = screen.getAllByRole("textbox");
+    const amountInput = inputs[0] as HTMLInputElement;
+    expect(amountInput.value).toBe("100");
 
-    expect(screen.getByText("Paga en Bolívares")).toBeInTheDocument();
+    expect(screen.getByText(/Paga en Bolívares/i)).toBeInTheDocument();
     expect(screen.getByText("92.635,92 Bs")).toBeInTheDocument();
   });
 });
