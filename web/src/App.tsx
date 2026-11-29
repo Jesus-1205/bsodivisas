@@ -1,65 +1,62 @@
 import { useState } from "react";
-import { useRates } from "./hooks/useRates";
-import { useInstallPrompt } from "./hooks/useInstallPrompt";
-import { parseDecimalInput } from "./lib/parse";
-import { resolveEffectiveRates, comparePayment } from "./lib/compare";
 import { Header } from "./components/Header";
 import { AmountInput } from "./components/AmountInput";
 import { VerdictCard } from "./components/VerdictCard";
 import { RatesTransparency } from "./components/RatesTransparency";
 import { Footer } from "./components/Footer";
+import { useRates } from "./hooks/useRates";
+import { useInstallPrompt } from "./hooks/useInstallPrompt";
+import { comparePayment, resolveEffectiveRates } from "./lib/compare";
+import { parseDecimalInput } from "./lib/parse";
 import type { BaseCurrency, RateOverrides } from "./types";
-import "./index.css";
 
 export function App() {
-  const ratesQuery = useRates();
+  const { rates, dataState, isRefreshing, refresh } = useRates();
   const install = useInstallPrompt();
 
   const [base, setBase] = useState<BaseCurrency>("USD_BCV");
-  const [rawAmount, setRawAmount] = useState<string>("100");
-  const [rawAltDivisa, setRawAltDivisa] = useState<string>("");
-  const [overrides, setOverrides] = useState<RateOverrides>({});
+  const [amountStr, setAmountStr] = useState("100");
+  const [altDivisaStr, setAltDivisaStr] = useState("");
+  const [overrides, setOverrides] = useState<RateOverrides>({
+    officialUsd: null,
+    officialEur: null,
+    parallel: null,
+  });
 
-  const amount = parseDecimalInput(rawAmount);
-  const altDivisaUsd = parseDecimalInput(rawAltDivisa);
+  const amount = parseDecimalInput(amountStr);
+  const altDivisaUsd = parseDecimalInput(altDivisaStr);
 
-  const effectiveRates = resolveEffectiveRates(ratesQuery.rates, overrides);
-  const result = comparePayment({ base, amount, altDivisaUsd }, effectiveRates);
-
-  const handleOverrideChange = (key: keyof RateOverrides, val: number | null) => {
-    setOverrides((prev) => ({ ...prev, [key]: val }));
-  };
-
-  const handleResetOverrides = () => {
-    setOverrides({});
-  };
+  const effectiveRates = resolveEffectiveRates(rates?.rates ?? null, overrides);
+  const compareResult = comparePayment(
+    { base, amount, altDivisaUsd },
+    effectiveRates
+  );
 
   return (
-    <>
+    <div className="app-container">
       <Header
-        dataState={ratesQuery.dataState}
-        savedAt={ratesQuery.savedAt}
-        isRefreshing={ratesQuery.isRefreshing}
-        onRefresh={ratesQuery.refresh}
+        dataState={dataState}
+        generatedAt={rates?.generatedAt ?? null}
+        savedAt={null}
+        isRefreshing={isRefreshing}
+        onRefresh={refresh}
       />
-      <main className="main-container">
+      <main className="main-container" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
         <AmountInput
           base={base}
           onBaseChange={setBase}
-          rawAmount={rawAmount}
-          onAmountChange={setRawAmount}
-          rawAltDivisa={rawAltDivisa}
-          onAltDivisaChange={setRawAltDivisa}
-          rates={ratesQuery.rates}
+          amountStr={amountStr}
+          onAmountChange={setAmountStr}
+          altDivisaStr={altDivisaStr}
+          onAltDivisaChange={setAltDivisaStr}
           overrides={overrides}
-          onOverrideChange={handleOverrideChange}
-          onResetOverrides={handleResetOverrides}
+          onOverridesChange={setOverrides}
         />
-        <VerdictCard result={result} />
-        <RatesTransparency rates={ratesQuery.rates} />
+        <VerdictCard result={compareResult} />
+        <RatesTransparency rates={rates?.rates ?? null} overrides={overrides} />
       </main>
       <Footer install={install} />
-    </>
+    </div>
   );
 }
 
