@@ -152,6 +152,11 @@ html, body {
   background-color: var(--accent-bg);
 }
 
+.verdict-card-bolivares {
+  border-color: #2563eb;
+  background-color: rgba(37, 99, 235, 0.12);
+}
+
 .verdict-card-warning {
   border-color: var(--warning);
 }
@@ -178,6 +183,10 @@ html, body {
 
 .verdict-label-winner {
   color: var(--accent);
+}
+
+.verdict-label-bolivares {
+  color: #60a5fa;
 }
 
 .verdict-amount {
@@ -209,6 +218,11 @@ html, body {
   font-size: 13px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.verdict-savings-bolivares {
+  background: rgba(37, 99, 235, 0.15);
+  color: #60a5fa;
 }
 
 button, input, select {

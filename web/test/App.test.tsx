@@ -31,9 +31,9 @@ describe("App Integration", () => {
 
     fireEvent.change(amountInput, { target: { value: "100" } });
 
-    expect(screen.getByText(/CONVIENE PAGAR EN BOLÍVARES/i)).toBeInTheDocument();
+    expect(screen.getByText(/CONVIENE PAGAR BOLÍVARES/i)).toBeInTheDocument();
     expect(screen.getByText("USD 85,46")).toBeInTheDocument();
-    expect(screen.getByText(/Frente a .* Bs en Bolívares/i)).toBeInTheDocument();
+    expect(screen.getByText(/Frente a .* en divisas/i)).toBeInTheDocument();
 
     const savings = screen.getByText(/Ahorro estimado:/i);
     expect(savings.textContent).toContain("USD 14,54");

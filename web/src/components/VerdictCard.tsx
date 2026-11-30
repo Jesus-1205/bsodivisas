@@ -34,10 +34,11 @@ export function VerdictCard({ result }: VerdictCardProps) {
   const savingsVes = result.savingsUsd * result.parallelRateUsed;
 
   return (
-    <div className={`card verdict-card${isWinner ? " verdict-card-winner" : ""}`}>
-      <div className={`verdict-label${isWinner ? " verdict-label-winner" : ""}`}>
-        {isBolivares && "CONVIENE PAGAR EN BOLÍVARES"}
-        {isDivisas && "CONVIENE PAGAR EN DIVISAS"}
+    <div className={`card verdict-card${isWinner ? (isBolivares ? " verdict-card-bolivares" : " verdict-card-winner") : ""}`}>
+      <div className={`verdict-label${isWinner ? (isBolivares ? " verdict-label-bolivares" : " verdict-label-winner") : ""}`}>
+        CONVIENE PAGAR{" "} <strong style={{
+          letterSpacing : "0.1rem"
+        }}>{isBolivares ? "BOLÍVARES" : "DIVISAS"}</strong>
         {isTie && "EMPATE TÉCNICO"}
       </div>
 
@@ -50,11 +51,13 @@ export function VerdictCard({ result }: VerdictCardProps) {
       <div className="verdict-subtitle">
         {isTie
           ? "La diferencia es menor al umbral de empate"
-          : `Frente a ${formatVes(result.vesToPay)} en Bolívares`}
+          : isBolivares
+            ? `Frente a ${formatUsd(result.divisaCostUsd)} si pagas en divisas${result.usedDefaultDivisaAssumption ? " (ref. 1:1)" : ""}`
+            : `Frente a ${formatUsd(result.parallelCostUsd)} si pagas en bolívares`}
       </div>
 
       {!isTie && (
-        <div className="verdict-savings">
+        <div className={`verdict-savings${isBolivares ? " verdict-savings-bolivares" : ""}`}>
           Ahorro estimado: <strong>{formatUsd(result.savingsUsd)}</strong> (~{formatVes(savingsVes)})
         </div>
       )}
