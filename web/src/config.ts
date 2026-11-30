@@ -5,4 +5,5 @@ export const MAX_RATE = 10_000_000;
 export const MAX_INPUT_AMOUNT = 1_000_000_000;
 export const TIE_THRESHOLD_USD = 0.005;
 export const AUTHOR_NAME = "Jesús Blanco";
-export const AUTHOR_GITHUB_URL = "https://github.com/jesusenriqueblanco/rate-comparator";
+export const AUTHOR_GITHUB_URL = "https://github.com/Jesus-1205/bsodivisas";
+export const AUTHOR_PORTFOLIO_URL = "https://jesus-blanco.pages.dev";

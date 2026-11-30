@@ -1,4 +1,4 @@
-import { AUTHOR_GITHUB_URL, AUTHOR_NAME } from "../config";
+import { AUTHOR_NAME, AUTHOR_PORTFOLIO_URL } from "../config";
 import type { UseInstallPromptResult } from "../hooks/useInstallPrompt";
 
 interface FooterProps {
@@ -25,7 +25,7 @@ export function Footer({ install }: FooterProps) {
       <p style={{ margin: 0 }}>
         Hecho por{" "}
         <a
-          href={AUTHOR_GITHUB_URL}
+          href={AUTHOR_PORTFOLIO_URL}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "var(--text-muted)", textDecoration: "underline" }}
