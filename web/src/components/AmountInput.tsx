@@ -1,3 +1,4 @@
+import { parseDecimalInput } from "../lib/parse";
 import type { BaseCurrency, RateOverrides, RatesMap, RateKey } from "../types";
 
 interface AmountInputProps {
@@ -13,6 +14,12 @@ interface AmountInputProps {
   onResetOverrides: () => void;
 }
 
+const BASE_OPTIONS: Array<{ value: BaseCurrency; label: string; unit: string }> = [
+  { value: "USD_BCV", label: "USD BCV", unit: "USD BCV" },
+  { value: "EUR_BCV", label: "EUR BCV", unit: "EUR BCV" },
+  { value: "VES", label: "Bs", unit: "Bs" },
+];
+
 export function AmountInput({
   base,
   onBaseChange,
@@ -21,47 +28,100 @@ export function AmountInput({
   rawAltDivisa,
   onAltDivisaChange,
   rates: _rates,
-  overrides,
+  overrides: _overrides,
   onOverrideChange: _onOverrideChange,
   onResetOverrides: _onResetOverrides,
 }: AmountInputProps) {
-  const hasOverrides = Object.values(overrides).some((v) => v !== null && v !== undefined);
-  void hasOverrides;
+  const activeOption = BASE_OPTIONS.find((opt) => opt.value === base) ?? BASE_OPTIONS[0];
+  const parsedAmount = parseDecimalInput(rawAmount);
+  const divisaPlaceholder =
+    (base === "USD_BCV" || base === "EUR_BCV") && parsedAmount !== null && parsedAmount > 0
+      ? rawAmount.trim()
+      : "0,00";
 
   return (
-    <div className="card input-group" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px" }}>
-      <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
-        <select
-          value={base}
-          onChange={(e) => onBaseChange(e.target.value as BaseCurrency)}
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid var(--card-border)", borderRadius: "8px", padding: "8px", color: "white" }}
-        >
-          <option value="USD_BCV">USD BCV</option>
-          <option value="EUR_BCV">EUR BCV</option>
-          <option value="VES">Bolívares (Bs)</option>
-        </select>
-        <input
-          type="text"
-          inputMode="decimal"
-          aria-label="Monto en USD"
-          placeholder="0.00"
-          value={rawAmount}
-          onChange={(e) => onAmountChange(e.target.value)}
-          style={{ flex: 1, background: "rgba(255,255,255,0.03)", border: "1px solid var(--card-border)", borderRadius: "8px", padding: "8px 12px", fontSize: "20px", color: "white" }}
-        />
+    <div className="card input-card">
+      <div className="field-block">
+        <div className="field-header">
+          <label className="field-label" htmlFor="bcv-amount-input">
+            Precio en BCV / Bolívares
+          </label>
+          <span className="field-unit-tag">{activeOption.unit}</span>
+        </div>
+
+        <div className="segmented-control" role="group" aria-label="Moneda del precio en BCV o Bolívares">
+          {BASE_OPTIONS.map((option) => {
+            const isActive = base === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                className={`segment-btn${isActive ? " active" : ""}`}
+                aria-pressed={isActive}
+                onClick={() => onBaseChange(option.value)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="amount-input-wrap">
+          <input
+            id="bcv-amount-input"
+            className="amount-input"
+            type="text"
+            inputMode="decimal"
+            placeholder="0,00"
+            value={rawAmount}
+            onChange={(e) => onAmountChange(e.target.value)}
+          />
+          {rawAmount !== "" && (
+            <button
+              type="button"
+              className="clear-btn"
+              onClick={() => onAmountChange("")}
+              aria-label="Limpiar precio en BCV / Bolívares"
+            >
+              ×
+            </button>
+          )}
+        </div>
       </div>
-      
-      <div className="secondary-input-row" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "13px", color: "var(--text-muted)", background: "rgba(255, 255, 255, 0.02)", padding: "8px 12px", borderRadius: "8px", border: "1px dashed var(--card-border)" }}>
-        <span>Oferta alternativa en divisa ($)</span>
-        <input
-          type="text"
-          inputMode="decimal"
-          style={{ background: "rgba(255, 255, 255, 0.05)", border: "1px solid var(--card-border)", borderRadius: "6px", padding: "4px 8px", width: "100px", textAlign: "right", fontSize: "14px", color: "white" }}
-          placeholder="Opcional"
-          value={rawAltDivisa}
-          onChange={(e) => onAltDivisaChange(e.target.value)}
-          aria-label="Oferta alternativa en divisa"
-        />
+
+      <div className="field-divider" aria-hidden="true">
+        <span>vs</span>
+      </div>
+
+      <div className="field-block">
+        <div className="field-header">
+          <label className="field-label" htmlFor="divisa-amount-input">
+            Precio en Divisa (USD / USDT)
+          </label>
+          <span className="field-unit-tag">USD / USDT</span>
+        </div>
+
+        <div className="amount-input-wrap">
+          <input
+            id="divisa-amount-input"
+            className="amount-input"
+            type="text"
+            inputMode="decimal"
+            placeholder={divisaPlaceholder}
+            value={rawAltDivisa}
+            onChange={(e) => onAltDivisaChange(e.target.value)}
+          />
+          {rawAltDivisa !== "" && (
+            <button
+              type="button"
+              className="clear-btn"
+              onClick={() => onAltDivisaChange("")}
+              aria-label="Limpiar precio en Divisa"
+            >
+              ×
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
