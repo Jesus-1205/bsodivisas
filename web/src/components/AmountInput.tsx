@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { BaseCurrency, RateOverrides, RatesMap, RateKey } from "../types";
 
 interface AmountInputProps {
@@ -32,6 +33,7 @@ export function AmountInput({
   onResetOverrides: _onResetOverrides,
 }: AmountInputProps) {
   const activeOption = BASE_OPTIONS.find((opt) => opt.value === base) ?? BASE_OPTIONS[0];
+  const divisaInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="card input-card">
@@ -69,11 +71,19 @@ export function AmountInput({
             placeholder="0,00"
             value={rawAmount}
             onChange={(e) => onAmountChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                divisaInputRef.current?.focus();
+              }
+            }}
+            enterKeyHint="next"
           />
           {rawAmount !== "" && (
             <button
               type="button"
               className="clear-btn"
+              tabIndex={-1}
               onClick={() => onAmountChange("")}
               aria-label="Limpiar precio en BCV / Bolívares"
             >
@@ -98,17 +108,26 @@ export function AmountInput({
         <div className="amount-input-wrap">
           <input
             id="divisa-amount-input"
+            ref={divisaInputRef}
             className="amount-input"
             type="text"
             inputMode="decimal"
             placeholder="0,00"
             value={rawAltDivisa}
             onChange={(e) => onAltDivisaChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+            }}
+            enterKeyHint="done"
           />
           {rawAltDivisa !== "" && (
             <button
               type="button"
               className="clear-btn"
+              tabIndex={-1}
               onClick={() => onAltDivisaChange("")}
               aria-label="Limpiar precio en Divisa"
             >

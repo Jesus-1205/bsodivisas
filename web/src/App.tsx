@@ -16,7 +16,7 @@ export function App() {
   const install = useInstallPrompt();
 
   const [base, setBase] = useState<BaseCurrency>("USD_BCV");
-  const [rawAmount, setRawAmount] = useState<string>("0");
+  const [rawAmount, setRawAmount] = useState<string>("");
   const [rawAltDivisa, setRawAltDivisa] = useState<string>("");
   const [overrides, setOverrides] = useState<RateOverrides>({});
 
@@ -35,7 +35,7 @@ export function App() {
   };
 
   return (
-    <div className="app-container">
+    <div className={`app-container${result.status !== "empty" ? " is-comparing" : ""}`}>
       <Header
         dataState={ratesQuery.dataState}
         savedAt={ratesQuery.savedAt}

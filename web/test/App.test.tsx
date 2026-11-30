@@ -36,9 +36,11 @@ describe("App Integration", () => {
     const savings = screen.getByText(/Ahorro estimado:/i);
     expect(savings.textContent).toContain("USD 14,54");
     expect(savings.textContent).toContain("Bs");
+
+    expect(document.querySelector(".app-container")).toHaveClass("is-comparing");
   });
 
-  it("inicia los montos en 0 y mantiene el placeholder neutro en divisa", async () => {
+  it("inicia los montos vacíos, sin scroll forzado y con placeholder neutro", async () => {
     vi.spyOn(api, "fetchRates").mockResolvedValue(mockResponse);
 
     render(<App />);
@@ -49,9 +51,50 @@ describe("App Integration", () => {
 
     const [bcvInput, divisaInput] = screen.getAllByRole("textbox") as HTMLInputElement[];
 
-    expect(bcvInput.value).toBe("0");
+    expect(bcvInput.value).toBe("");
     expect(divisaInput.value).toBe("");
+    expect(bcvInput.placeholder).toBe("0,00");
     expect(divisaInput.placeholder).toBe("0,00");
     expect(screen.getByText(/Ingresa un monto para comparar/i)).toBeInTheDocument();
+    expect(document.querySelector(".app-container")).not.toHaveClass("is-comparing");
+  });
+
+  it("salta del primer input al segundo con Enter y cierra el teclado en el último", async () => {
+    vi.spyOn(api, "fetchRates").mockResolvedValue(mockResponse);
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/En vivo/i)).toBeInTheDocument();
+    });
+
+    const [bcvInput, divisaInput] = screen.getAllByRole("textbox") as HTMLInputElement[];
+
+    bcvInput.focus();
+    expect(bcvInput).toHaveFocus();
+
+    fireEvent.keyDown(bcvInput, { key: "Enter" });
+    expect(divisaInput).toHaveFocus();
+
+    fireEvent.keyDown(divisaInput, { key: "Enter" });
+    expect(divisaInput).not.toHaveFocus();
+  });
+
+  it("excluye los botones de limpiar del orden de tabulación", async () => {
+    vi.spyOn(api, "fetchRates").mockResolvedValue(mockResponse);
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/En vivo/i)).toBeInTheDocument();
+    });
+
+    const [bcvInput, divisaInput] = screen.getAllByRole("textbox") as HTMLInputElement[];
+
+    fireEvent.change(bcvInput, { target: { value: "100" } });
+    fireEvent.change(divisaInput, { target: { value: "90" } });
+
+    expect(screen.getByLabelText(/Limpiar precio en BCV/i)).toHaveAttribute("tabindex", "-1");
+    expect(screen.getByLabelText(/Limpiar precio en Divisa/i)).toHaveAttribute("tabindex", "-1");
   });
 });
