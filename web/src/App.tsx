@@ -16,7 +16,7 @@ export function App() {
   const install = useInstallPrompt();
 
   const [base, setBase] = useState<BaseCurrency>("USD_BCV");
-  const [rawAmount, setRawAmount] = useState<string>("100");
+  const [rawAmount, setRawAmount] = useState<string>("0");
   const [rawAltDivisa, setRawAltDivisa] = useState<string>("");
   const [overrides, setOverrides] = useState<RateOverrides>({});
 

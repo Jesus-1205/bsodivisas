@@ -1,4 +1,3 @@
-import { parseDecimalInput } from "../lib/parse";
 import type { BaseCurrency, RateOverrides, RatesMap, RateKey } from "../types";
 
 interface AmountInputProps {
@@ -33,11 +32,6 @@ export function AmountInput({
   onResetOverrides: _onResetOverrides,
 }: AmountInputProps) {
   const activeOption = BASE_OPTIONS.find((opt) => opt.value === base) ?? BASE_OPTIONS[0];
-  const parsedAmount = parseDecimalInput(rawAmount);
-  const divisaPlaceholder =
-    (base === "USD_BCV" || base === "EUR_BCV") && parsedAmount !== null && parsedAmount > 0
-      ? rawAmount.trim()
-      : "0,00";
 
   return (
     <div className="card input-card">
@@ -107,7 +101,7 @@ export function AmountInput({
             className="amount-input"
             type="text"
             inputMode="decimal"
-            placeholder={divisaPlaceholder}
+            placeholder="0,00"
             value={rawAltDivisa}
             onChange={(e) => onAltDivisaChange(e.target.value)}
           />

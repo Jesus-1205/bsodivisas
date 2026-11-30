@@ -132,6 +132,79 @@ html, body {
   min-width: 0;
 }
 
+/* Verdict */
+.verdict-card {
+  text-align: center;
+  padding: 20px 18px;
+  gap: 8px;
+  border-color: var(--border);
+  background-color: var(--bg-card);
+}
+
+.verdict-card-winner {
+  border-color: var(--accent);
+  background-color: var(--accent-bg);
+}
+
+.verdict-card-warning {
+  border-color: var(--warning);
+}
+
+.verdict-title {
+  font-weight: 600;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.verdict-title-warning {
+  color: var(--warning);
+}
+
+.verdict-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.verdict-label-winner {
+  color: var(--accent);
+}
+
+.verdict-amount {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  font-family: var(--sans);
+  color: var(--text-h);
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.verdict-subtitle {
+  font-size: 13px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.verdict-savings {
+  display: inline-block;
+  align-self: center;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 button, input, select {
   font-family: inherit;
   font-size: inherit;

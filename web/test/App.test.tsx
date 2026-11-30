@@ -30,6 +30,28 @@ describe("App Integration", () => {
     fireEvent.change(amountInput, { target: { value: "100" } });
 
     expect(screen.getByText(/CONVIENE PAGAR EN BOLÍVARES/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/92.635,92 Bs/i)[0]).toBeInTheDocument();
+    expect(screen.getByText("USD 85,46")).toBeInTheDocument();
+    expect(screen.getByText(/Frente a .* Bs en Bolívares/i)).toBeInTheDocument();
+
+    const savings = screen.getByText(/Ahorro estimado:/i);
+    expect(savings.textContent).toContain("USD 14,54");
+    expect(savings.textContent).toContain("Bs");
+  });
+
+  it("inicia los montos en 0 y mantiene el placeholder neutro en divisa", async () => {
+    vi.spyOn(api, "fetchRates").mockResolvedValue(mockResponse);
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/En vivo/i)).toBeInTheDocument();
+    });
+
+    const [bcvInput, divisaInput] = screen.getAllByRole("textbox") as HTMLInputElement[];
+
+    expect(bcvInput.value).toBe("0");
+    expect(divisaInput.value).toBe("");
+    expect(divisaInput.placeholder).toBe("0,00");
+    expect(screen.getByText(/Ingresa un monto para comparar/i)).toBeInTheDocument();
   });
 });

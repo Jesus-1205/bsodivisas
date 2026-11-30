@@ -122,7 +122,7 @@ export function RatesTransparency({
             </>
           ) : result.status === "empty" ? (
             <div className="formula-step">
-              <span>Ingresa un monto válido para ver el desglose numérico en vivo.</span>
+              <span>Ingresa un monto válido para ver el desglose numérico.</span>
             </div>
           ) : (
             <div className="formula-step">
