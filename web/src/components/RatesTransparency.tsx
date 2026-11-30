@@ -1,4 +1,4 @@
-import { formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../lib/format";
+import { formatExactDate, formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../lib/format";
 import type { BaseCurrency, CompareResult, RateQuote, RatesMap } from "../types";
 
 interface RatesTransparencyProps {
@@ -29,9 +29,9 @@ export function RatesTransparency({
     { key: "officialEur", title: "EUR BCV", rate: rates.officialEur },
   ];
 
-  const parallelAge = formatRelativeAge(
-    rates.parallel.asOf ?? rates.parallel.fetchedAt ?? generatedAt ?? null
-  );
+  const parallelIso = rates.parallel.asOf ?? rates.parallel.fetchedAt ?? generatedAt ?? null;
+  const parallelAge = formatRelativeAge(parallelIso);
+  const parallelExactDate = formatExactDate(parallelIso);
 
   return (
     <div className="card rates-card">
@@ -41,7 +41,9 @@ export function RatesTransparency({
 
       <div className="rates-rows">
         {officialItems.map(({ key, title, rate }) => {
-          const age = formatRelativeAge(rate.asOf ?? rate.fetchedAt ?? generatedAt ?? null);
+          const isoDate = rate.asOf ?? rate.fetchedAt ?? generatedAt ?? null;
+          const age = formatRelativeAge(isoDate);
+          const exactDate = formatExactDate(isoDate);
           return (
             <div key={key} className="rate-row">
               <span className="rate-row-label">{title}</span>
@@ -50,7 +52,7 @@ export function RatesTransparency({
                   <span>{rate.ask ? formatRate(rate.ask) : "---"}</span>
                 </div>
                 <div className="rate-row-meta">
-                  {formatSourceLabel(rate.source)} · {age}
+                  {formatSourceLabel(rate.source)} · <span title={exactDate}>{age}</span>
                 </div>
               </div>
             </div>
@@ -58,18 +60,13 @@ export function RatesTransparency({
         })}
 
         <div className="rate-row">
-          <span className="rate-row-label">Paralelo</span>
+          <span className="rate-row-label">Paralelo / Binance</span>
           <div className="rate-row-right">
             <div className="rate-row-values">
-              <span className="rate-subvalue">
-                Ask <strong>{rates.parallel.ask ? formatRate(rates.parallel.ask) : "---"}</strong>
-              </span>
-              <span className="rate-subvalue">
-                Bid <strong>{rates.parallel.bid ? formatRate(rates.parallel.bid) : "---"}</strong>
-              </span>
+              <span>{rates.parallel.ask ? formatRate(rates.parallel.ask) : "---"}</span>
             </div>
             <div className="rate-row-meta">
-              {formatSourceLabel(rates.parallel.source)} · {parallelAge}
+              {formatSourceLabel(rates.parallel.source)} · <span title={parallelExactDate}>{parallelAge}</span>
             </div>
           </div>
         </div>

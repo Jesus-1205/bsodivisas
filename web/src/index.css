@@ -30,9 +30,11 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  overflow-x: hidden;
   background-color: var(--bg-core);
   color: var(--text-main);
   font-family: var(--sans);
@@ -44,10 +46,12 @@ body {
 
 #root {
   min-height: 100svh;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding: 16px;
+  box-sizing: border-box;
 }
 
 .app-container {
@@ -61,6 +65,7 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 24px 24px;
   padding-bottom: 24px;
+  box-sizing: border-box;
 }
 
 .main-layout {
@@ -68,6 +73,8 @@ body {
   flex-direction: column;
   gap: 16px;
   flex: 1;
+  width: 100%;
+  min-width: 0;
 }
 
 .comparator-column {
@@ -75,11 +82,15 @@ body {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  width: 100%;
 }
 
 .rates-column {
-  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
+  width: 100%;
 }
 
 @media (min-width: 860px) {
@@ -116,6 +127,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }
 
 button, input, select {
@@ -541,6 +555,8 @@ input:hover, select:hover {
   padding: 7px 10px;
   border-radius: 8px;
   background-color: var(--surface-subtle);
+  min-width: 0;
+  width: 100%;
 }
 
 .formula-step-value {
@@ -549,6 +565,9 @@ input:hover, select:hover {
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
 }
 
 .formula-step.highlight {
