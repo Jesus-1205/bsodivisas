@@ -1,17 +1,19 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bsodivisas",
-  "main": "worker/src/index.ts",
-  "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "./web/dist",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
-  "kv_namespaces": [
-    {
-      "binding": "RATES_KV",
-      "id": "LOCAL_DEV_KV_ID"
-    }
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "bsodivisas",
+	"main": "worker/src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"assets": {
+		"directory": "./web/dist",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"kv_namespaces": [
+		{
+			"binding": "RATES_KV",
+			"id": "3af2f761b41c43b790fe0222cb0d2985"
+		}
+	]
 }
