@@ -56,7 +56,7 @@ export function Header({ dataState, savedAt, generatedAt, isRefreshing, onRefres
     <header className="app-header">
       <div className="app-title-group">
         <h1 className="app-title">
-          Rate <span className="app-title-accent">comparator</span>
+          Bs o <span className="app-title-accent">divisas</span>
         </h1>
         <div className="status-badge" aria-live="polite">
           <span className={`status-dot ${status.className}`} aria-hidden="true" />

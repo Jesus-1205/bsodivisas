@@ -24,6 +24,8 @@ describe("App Integration", () => {
       expect(screen.getByText(/En vivo/i)).toBeInTheDocument();
     });
 
+    expect(screen.getByRole("heading", { name: /bs o divisas/i })).toBeInTheDocument();
+
     const inputs = screen.getAllByRole("textbox");
     const amountInput = inputs[0] as HTMLInputElement;
 
