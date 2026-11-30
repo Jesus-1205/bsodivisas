@@ -1,5 +1,4 @@
 import type { UseRatesResult } from "../hooks/useRates";
-import { formatRelativeAge } from "../lib/format";
 
 interface HeaderProps {
   dataState: UseRatesResult["dataState"];
@@ -29,17 +28,11 @@ export function Header({ dataState, savedAt, generatedAt, isRefreshing, onRefres
           label: activeTime ? `En vivo · ${activeTime}` : "En vivo",
           className: "live",
         };
-      case "cached": {
-        const age = activeIso ? formatRelativeAge(activeIso) : null;
-        const suffix =
-          activeTime && age && age !== "sin fecha" && age !== "hace unos segundos"
-            ? `${activeTime} (${age})`
-            : activeTime;
+      case "cached":
         return {
-          label: suffix ? `Actualizado · ${suffix}` : "Actualizado",
+          label: activeTime ? `Actualizado · ${activeTime}` : "Actualizado",
           className: "live",
         };
-      }
       case "degraded":
         return {
           label: activeTime ? `Parcial · ${activeTime}` : "Parcial",
