@@ -20,7 +20,7 @@ export function VerdictCard({ result }: VerdictCardProps) {
       <div className="card" style={{ textAlign: "center", padding: "24px", borderColor: "var(--warning)" }}>
         <div style={{ fontWeight: 600, color: "var(--warning)" }}>Tasa no disponible</div>
         <div style={{ fontSize: "13px", color: "var(--text-dim)", marginTop: "4px" }}>
-          Falta la tasa <code>{result.missingRate}</code>. Ajusta manualmente abajo.
+          Falta la tasa <code>{result.missingRate}</code>. Intenta refrescar las tasas.
         </div>
       </div>
     );

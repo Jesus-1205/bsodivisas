@@ -35,7 +35,7 @@ export function App() {
   };
 
   return (
-    <div className="app-container" style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "480px", margin: "0 auto", padding: "16px", minHeight: "100vh", boxSizing: "border-box" }}>
+    <div className="app-container">
       <Header
         dataState={ratesQuery.dataState}
         savedAt={ratesQuery.savedAt}
@@ -43,21 +43,32 @@ export function App() {
         isRefreshing={ratesQuery.isRefreshing}
         onRefresh={ratesQuery.refresh}
       />
-      <main className="main-container" style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1 }}>
-        <AmountInput
-          base={base}
-          onBaseChange={setBase}
-          rawAmount={rawAmount}
-          onAmountChange={setRawAmount}
-          rawAltDivisa={rawAltDivisa}
-          onAltDivisaChange={setRawAltDivisa}
-          rates={ratesQuery.rates}
-          overrides={overrides}
-          onOverrideChange={handleOverrideChange}
-          onResetOverrides={handleResetOverrides}
-        />
-        <VerdictCard result={result} />
-        <RatesTransparency rates={ratesQuery.rates} />
+      <main className="main-layout">
+        <section className="comparator-column" aria-label="Comparador de pago">
+          <AmountInput
+            base={base}
+            onBaseChange={setBase}
+            rawAmount={rawAmount}
+            onAmountChange={setRawAmount}
+            rawAltDivisa={rawAltDivisa}
+            onAltDivisaChange={setRawAltDivisa}
+            rates={ratesQuery.rates}
+            overrides={overrides}
+            onOverrideChange={handleOverrideChange}
+            onResetOverrides={handleResetOverrides}
+          />
+          <VerdictCard result={result} />
+        </section>
+
+        <aside className="rates-column" aria-label="Tasas referenciales y fórmula">
+          <RatesTransparency
+            rates={ratesQuery.rates}
+            generatedAt={ratesQuery.generatedAt}
+            result={result}
+            base={base}
+            amount={amount}
+          />
+        </aside>
       </main>
       <Footer install={install} />
     </div>

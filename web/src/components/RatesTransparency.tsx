@@ -1,40 +1,137 @@
-import { formatRate } from "../lib/format";
-import type { RatesMap } from "../types";
+import { formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../lib/format";
+import type { BaseCurrency, CompareResult, RateQuote, RatesMap } from "../types";
 
 interface RatesTransparencyProps {
   rates: RatesMap | null;
   generatedAt?: string | null;
+  result: CompareResult;
+  base: BaseCurrency;
+  amount: number | null;
 }
 
-export function RatesTransparency({ rates }: RatesTransparencyProps) {
+function formatSourceLabel(source: RateQuote["source"]): string {
+  if (source === "criptoya") return "CriptoYa";
+  if (source === "dolarapi") return "DolarApi";
+  return "---";
+}
+
+export function RatesTransparency({
+  rates,
+  generatedAt,
+  result,
+  base,
+  amount,
+}: RatesTransparencyProps) {
   if (!rates) return null;
 
-  const rateItems = [
+  const officialItems = [
     { key: "officialUsd", title: "USD BCV", rate: rates.officialUsd },
     { key: "officialEur", title: "EUR BCV", rate: rates.officialEur },
-    { key: "parallel", title: "Paralelo", rate: rates.parallel },
   ];
 
+  const parallelAge = formatRelativeAge(
+    rates.parallel.asOf ?? rates.parallel.fetchedAt ?? generatedAt ?? null
+  );
+
   return (
-    <div className="card">
-      <div className="transparency-header">Tasas referenciales</div>
-      <div className="rates-grid">
-        {rateItems.map(({ title, rate }) => (
-          <div key={title} className="rate-box">
-            <div className="rate-box-title">{title}</div>
-            <div className="rate-box-value">
-              {rate.ask ? formatRate(rate.ask) : "---"}
+    <div className="card rates-card">
+      <div className="transparency-header">
+        <span>Tasas referenciales</span>
+      </div>
+
+      <div className="rates-rows">
+        {officialItems.map(({ key, title, rate }) => {
+          const age = formatRelativeAge(rate.asOf ?? rate.fetchedAt ?? generatedAt ?? null);
+          return (
+            <div key={key} className="rate-row">
+              <span className="rate-row-label">{title}</span>
+              <div className="rate-row-right">
+                <div className="rate-row-values">
+                  <span>{rate.ask ? formatRate(rate.ask) : "---"}</span>
+                </div>
+                <div className="rate-row-meta">
+                  {formatSourceLabel(rate.source)} · {age}
+                </div>
+              </div>
             </div>
-            <div className="rate-box-meta">
-              {rate.source === "criptoya" ? "CriptoYa" : rate.source === "dolarapi" ? "DolarApi" : "---"}
+          );
+        })}
+
+        <div className="rate-row">
+          <span className="rate-row-label">Paralelo</span>
+          <div className="rate-row-right">
+            <div className="rate-row-values">
+              <span className="rate-subvalue">
+                Ask <strong>{rates.parallel.ask ? formatRate(rates.parallel.ask) : "---"}</strong>
+              </span>
+              <span className="rate-subvalue">
+                Bid <strong>{rates.parallel.bid ? formatRate(rates.parallel.bid) : "---"}</strong>
+              </span>
+            </div>
+            <div className="rate-row-meta">
+              {formatSourceLabel(rates.parallel.source)} · {parallelAge}
             </div>
           </div>
-        ))}
+        </div>
       </div>
+
       <details className="formula-details">
-        <summary className="formula-summary">Ver fórmula de cálculo</summary>
+        <summary className="formula-summary">
+          <span>Ver fórmula de cálculo</span>
+          <span className="formula-chevron" aria-hidden="true">▾</span>
+        </summary>
         <div className="formula-content">
-          Veredicto: comparamos el costo real en Bolívares (usando tasas BCV para base Bs o Divisa BCV) contra el equivalente en USD calculado a través de la tasa paralela (ask). El "Ahorro" es la diferencia absoluta entre el costo en divisa elegido y el equivalente en USD en el mercado paralelo.
+          {result.status === "ready" ? (
+            <>
+              <div className="formula-step">
+                <span>
+                  {result.officialRateUsed !== null
+                    ? `Conversión a Bs (${base === "EUR_BCV" ? "EUR BCV" : "USD BCV"})`
+                    : "Monto en Bs"}
+                </span>
+                <span className="formula-step-value">
+                  {result.officialRateUsed !== null
+                    ? `${amount ?? 0} × ${formatRate(result.officialRateUsed)} = ${formatVes(result.vesToPay)}`
+                    : formatVes(result.vesToPay)}
+                </span>
+              </div>
+
+              <div className="formula-step">
+                <span>Equivalente paralelo (ask)</span>
+                <span className="formula-step-value">
+                  {formatVes(result.vesToPay)} ÷ {formatRate(result.parallelRateUsed)} ={" "}
+                  {formatUsd(result.parallelCostUsd)}
+                </span>
+              </div>
+
+              <div className="formula-step">
+                <span>Precio en divisa</span>
+                <span className="formula-step-value">
+                  {formatUsd(result.divisaCostUsd)}
+                  {result.usedDefaultDivisaAssumption ? " (ref. 1:1)" : ""}
+                </span>
+              </div>
+
+              <div className="formula-step highlight">
+                <span>Diferencia final</span>
+                <span className="formula-step-value">
+                  {result.winner === "empate"
+                    ? `${formatUsd(result.savingsUsd)} (empate)`
+                    : `${formatUsd(Math.max(result.divisaCostUsd, result.parallelCostUsd))} − ${formatUsd(
+                        Math.min(result.divisaCostUsd, result.parallelCostUsd)
+                      )} = ${formatUsd(result.savingsUsd)} (${formatPercent(result.savingsPercent)})`}
+                </span>
+              </div>
+            </>
+          ) : result.status === "empty" ? (
+            <div className="formula-step">
+              <span>Ingresa un monto válido para ver el desglose numérico en vivo.</span>
+            </div>
+          ) : (
+            <div className="formula-step">
+              <span>Falta la tasa requerida ({result.missingRate}) para completar el desglose.</span>
+            </div>
+          )}
         </div>
       </details>
     </div>
