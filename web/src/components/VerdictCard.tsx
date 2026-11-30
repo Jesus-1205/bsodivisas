@@ -34,12 +34,18 @@ export function VerdictCard({ result }: VerdictCardProps) {
   const savingsVes = result.savingsUsd * result.parallelRateUsed;
 
   return (
-    <div className={`card verdict-card${isWinner ? (isBolivares ? " verdict-card-bolivares" : " verdict-card-winner") : ""}`}>
-      <div className={`verdict-label${isWinner ? (isBolivares ? " verdict-label-bolivares" : " verdict-label-winner") : ""}`}>
-        CONVIENE PAGAR{" "} <strong style={{
-          letterSpacing : "0.1rem"
-        }}>{isBolivares ? "BOLÍVARES" : "DIVISAS"}</strong>
-        {isTie && "EMPATE TÉCNICO"}
+<div className={`card verdict-card${!isTie && isWinner ? (isBolivares ? " verdict-card-bolivares" : " verdict-card-winner") : ""}`}>
+      <div className={`verdict-label${!isTie && isWinner ? (isBolivares ? " verdict-label-bolivares" : " verdict-label-winner") : ""}`}>
+        {isTie ? (
+          <strong style={{ letterSpacing: "0.1rem" }}>EMPATE TÉCNICO</strong>
+        ) : (
+          <>
+            CONVIENE PAGAR{" "}
+            <strong style={{ letterSpacing: "0.1rem" }}>
+              {isBolivares ? "BOLÍVARES" : "DIVISAS"}
+            </strong>
+          </>
+        )}
       </div>
 
       <div className="verdict-amount">
