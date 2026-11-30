@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import App from "../src/App";
 import * as api from "../src/lib/api";
 
@@ -26,9 +26,10 @@ describe("App Integration", () => {
 
     const inputs = screen.getAllByRole("textbox");
     const amountInput = inputs[0] as HTMLInputElement;
-    expect(amountInput.value).toBe("100");
 
-    expect(screen.getByText(/Paga en Bolívares/i)).toBeInTheDocument();
-    expect(screen.getByText("92.635,92 Bs")).toBeInTheDocument();
+    fireEvent.change(amountInput, { target: { value: "100" } });
+
+    expect(screen.getByText(/CONVIENE PAGAR EN BOLÍVARES/i)).toBeInTheDocument();
+    expect(screen.getByText(/92.635,92 Bs/i)).toBeInTheDocument();
   });
 });

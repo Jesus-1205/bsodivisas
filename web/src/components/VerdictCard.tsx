@@ -1,67 +1,87 @@
 import type { CompareResult } from "../types";
+import { formatUsd, formatVes, formatPercent } from "../lib/format";
 
 interface VerdictCardProps {
-  result: CompareResult | null;
+  result: CompareResult;
 }
 
 export function VerdictCard({ result }: VerdictCardProps) {
-  if (!result || !result.hasValidInput || !result.winner) {
+  if (result.status === "empty") {
     return (
-      <div className="card" style={{ textAlign: "center", padding: "24px 16px", color: "var(--text-dim)" }}>
-        <p style={{ margin: 0, fontSize: "14px" }}>Ingresa un monto para comparar qué conviene pagar.</p>
+      <div className="card" style={{ textAlign: "center", padding: "24px" }}>
+        <div style={{ fontWeight: 600, color: "var(--text-h)" }}>Ingresa un monto para comparar</div>
+        <div style={{ fontSize: "13px", color: "var(--text-dim)", marginTop: "4px" }}>El veredicto aparecerá al instante en pantalla.</div>
       </div>
     );
   }
 
-  const { winner, recommendationTitle, subtitle, targetAmountFormatted, alternativeAmountFormatted, savingsUsdFormatted, savingsPercentFormatted } = result;
+  if (result.status === "unavailable") {
+    return (
+      <div className="card" style={{ textAlign: "center", padding: "24px", borderColor: "var(--warning)" }}>
+        <div style={{ fontWeight: 600, color: "var(--warning)" }}>Tasa no disponible</div>
+        <div style={{ fontSize: "13px", color: "var(--text-dim)", marginTop: "4px" }}>
+          Falta la tasa <code>{result.missingRate}</code>. Ajusta manualmente abajo.
+        </div>
+      </div>
+    );
+  }
 
-  const isBolivares = winner === "bolivares";
-  const accentColor = isBolivares ? "var(--emerald)" : "var(--text)";
-  const bgAccent = isBolivares ? "var(--emerald-bg)" : "rgba(255, 255, 255, 0.04)";
-  const borderColor = isBolivares ? "var(--emerald-border)" : "var(--border)";
+  const isBolivares = result.winner === "bolivares";
+  const isDivisas = result.winner === "divisas";
+  const isTie = result.winner === "empate";
 
   return (
     <div
       className="card"
       style={{
-        backgroundColor: bgAccent,
-        borderColor: borderColor,
-        padding: "20px",
-        gap: "14px",
+        textAlign: "center",
+        padding: "24px",
+        borderColor: isBolivares || isDivisas ? "var(--accent)" : "var(--border)",
+        background: isBolivares || isDivisas ? "var(--accent-bg)" : "var(--bg-card)",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span
+      <div
+        style={{
+          fontFamily: "var(--mono)",
+          fontSize: "12px",
+          fontWeight: 600,
+          textTransform: "uppercase",
+          letterSpacing: "0.8px",
+          color: isBolivares || isDivisas ? "var(--accent)" : "var(--text-dim)",
+          marginBottom: "12px",
+        }}
+      >
+        {isBolivares && "CONVIENE PAGAR EN BOLÍVARES"}
+        {isDivisas && "CONVIENE PAGAR EN DIVISAS"}
+        {isTie && "EMPATE TÉCNICO"}
+      </div>
+
+      <div style={{ fontSize: "32px", fontWeight: 700, fontFamily: "var(--sans)", color: "var(--text-h)", letterSpacing: "-1px" }}>
+        {isBolivares && formatVes(result.vesToPay)}
+        {isDivisas && formatUsd(result.divisaCostUsd)}
+        {isTie && "Mismo costo"}
+      </div>
+
+      <div style={{ fontSize: "13px", color: "var(--text)", marginTop: "6px" }}>
+        {isBolivares && `Equivalente a ${formatUsd(result.parallelCostUsd)} en paralelo`}
+        {isDivisas && `Frente a ${formatVes(result.vesToPay)} en Bolívares`}
+        {isTie && "La diferencia es menor al umbral de empate"}
+      </div>
+
+      {!isTie && (
+        <div
           style={{
-            fontSize: "12px",
+            display: "inline-block",
+            marginTop: "16px",
+            padding: "6px 12px",
+            borderRadius: "999px",
+            background: "rgba(16, 185, 129, 0.15)",
+            color: "var(--accent)",
+            fontSize: "13px",
             fontWeight: 600,
-            textTransform: "uppercase",
-            letterSpacing: "0.5px",
-            color: accentColor,
           }}
         >
-          {recommendationTitle}
-        </span>
-        {savingsPercentFormatted && (
-          <span className="badge" style={{ borderColor: isBolivares ? "var(--emerald-border)" : "var(--border)" }}>
-            Ahorro ~{savingsPercentFormatted}
-          </span>
-        )}
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-        <div style={{ fontSize: "32px", fontWeight: 700, letterSpacing: "-0.5px" }} className="tabular-nums">
-          {targetAmountFormatted}
-        </div>
-        <div style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-          {subtitle}
-        </div>
-      </div>
-
-      {alternativeAmountFormatted && savingsUsdFormatted && (
-        <div style={{ borderTop: "1px solid var(--border)", paddingTop: "10px", display: "flex", justifyContent: "space-between", fontSize: "13px", color: "var(--text-dim)" }}>
-          <span>Frente a alternativa: <strong className="tabular-nums" style={{ color: "var(--text)" }}>{alternativeAmountFormatted}</strong></span>
-          <span style={{ color: "var(--emerald)" }}>Ahorras ~{savingsUsdFormatted}</span>
+          Ahorro estimado: <strong>{formatUsd(result.savingsUsd)}</strong> ({formatPercent(result.savingsPercent)})
         </div>
       )}
     </div>

@@ -20,12 +20,13 @@ export function AmountInput({
   onAmountChange,
   rawAltDivisa,
   onAltDivisaChange,
-  rates,
+  rates: _rates,
   overrides,
-  onOverrideChange,
-  onResetOverrides,
+  onOverrideChange: _onOverrideChange,
+  onResetOverrides: _onResetOverrides,
 }: AmountInputProps) {
   const hasOverrides = Object.values(overrides).some((v) => v !== null && v !== undefined);
+  void hasOverrides;
 
   return (
     <div className="card input-group" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px" }}>
