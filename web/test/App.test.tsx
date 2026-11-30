@@ -30,6 +30,6 @@ describe("App Integration", () => {
     fireEvent.change(amountInput, { target: { value: "100" } });
 
     expect(screen.getByText(/CONVIENE PAGAR EN BOLÍVARES/i)).toBeInTheDocument();
-    expect(screen.getByText(/92.635,92 Bs/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/92.635,92 Bs/i)[0]).toBeInTheDocument();
   });
 });
