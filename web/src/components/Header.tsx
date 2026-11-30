@@ -1,4 +1,5 @@
 import type { UseRatesResult } from "../hooks/useRates";
+import { formatRelativeAge } from "../lib/format";
 
 interface HeaderProps {
   dataState: UseRatesResult["dataState"];
@@ -8,46 +9,77 @@ interface HeaderProps {
   onRefresh: UseRatesResult["refresh"];
 }
 
-export function Header({ dataState, savedAt, generatedAt: _generatedAt, isRefreshing, onRefresh }: HeaderProps) {
+function formatTimeShort(iso: string | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return null;
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+export function Header({ dataState, savedAt, generatedAt, isRefreshing, onRefresh }: HeaderProps) {
   const getStatusInfo = () => {
+    const activeIso = generatedAt ?? savedAt;
+    const activeTime = formatTimeShort(activeIso);
+    const offlineIso = savedAt ?? generatedAt;
+    const offlineTime = formatTimeShort(offlineIso);
+
     switch (dataState) {
       case "live":
-        return { label: `En vivo (${savedAt ? new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "sin fecha"})`, className: "live" };
-      case "cached":
-        return { label: "Caché", className: "cached" };
+        return {
+          label: activeTime ? `En vivo · ${activeTime}` : "En vivo",
+          className: "live",
+        };
+      case "cached": {
+        const age = activeIso ? formatRelativeAge(activeIso) : null;
+        const suffix =
+          activeTime && age && age !== "sin fecha" && age !== "hace unos segundos"
+            ? `${activeTime} (${age})`
+            : activeTime;
+        return {
+          label: suffix ? `Actualizado · ${suffix}` : "Actualizado",
+          className: "live",
+        };
+      }
       case "degraded":
-        return { label: "Parcial", className: "degraded" };
+        return {
+          label: activeTime ? `Parcial · ${activeTime}` : "Parcial",
+          className: "degraded",
+        };
       case "offline":
-        return { label: `Offline · ${savedAt ? new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Guardado"}`, className: "offline" };
+        return {
+          label: offlineTime ? `Offline / Guardado · ${offlineTime}` : "Offline / Guardado",
+          className: "offline",
+        };
       case "error":
         return { label: "Sin tasas", className: "error" };
       default:
-        return { label: "Cargando...", className: "cached" };
+        return { label: "Cargando...", className: "loading" };
     }
   };
 
   const status = getStatusInfo();
 
   return (
-    <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-        <h1 style={{ fontSize: "20px", fontWeight: "600", margin: 0, letterSpacing: "-0.4px" }}>
-          Rate <span style={{ fontFamily: "var(--serif)", fontStyle: "italic", fontWeight: 400, color: "var(--text-muted)" }}>comparator</span>
+    <header className="app-header">
+      <div className="app-title-group">
+        <h1 className="app-title">
+          Rate <span className="app-title-accent">comparator</span>
         </h1>
-        <div className="badge">
-          <span className={`dot ${status.className}`} />
+        <div className="status-badge" aria-live="polite">
+          <span className={`status-dot ${status.className}`} aria-hidden="true" />
           <span>{status.label}</span>
         </div>
       </div>
       <button
         type="button"
-        className="btn"
+        className="refresh-pill"
         onClick={onRefresh}
         disabled={isRefreshing}
+        aria-busy={isRefreshing}
         aria-label="Actualizar tasas"
-        style={{ padding: "8px 12px", fontSize: "14px", height: "38px" }}
       >
-        {isRefreshing ? "Actualizando..." : "Refrescar"}
+        {isRefreshing && <span className="refresh-spinner" aria-hidden="true" />}
+        <span>{isRefreshing ? "Actualizando..." : "Refrescar"}</span>
       </button>
     </header>
   );
