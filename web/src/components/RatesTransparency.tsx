@@ -1,5 +1,7 @@
-import { formatExactDate, formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../lib/format";
-import type { BaseCurrency, CompareResult, RateQuote, RatesMap } from "../types";
+import { formatCaracasDateLong, formatExactDate, formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../lib/format";
+import { formatSourceLabel } from "../lib/labels";
+import { formatOfficialMeta } from "../lib/vigencia";
+import type { BaseCurrency, CompareResult, RatesMap } from "../types";
 
 interface RatesTransparencyProps {
   rates: RatesMap | null;
@@ -7,12 +9,6 @@ interface RatesTransparencyProps {
   result: CompareResult;
   base: BaseCurrency;
   amount: number | null;
-}
-
-function formatSourceLabel(source: RateQuote["source"]): string {
-  if (source === "criptoya") return "CriptoYa";
-  if (source === "dolarapi") return "DolarApi";
-  return "---";
 }
 
 export function RatesTransparency({
@@ -41,9 +37,21 @@ export function RatesTransparency({
 
       <div className="rates-rows">
         {officialItems.map(({ key, title, rate }) => {
-          const isoDate = rate.asOf ?? rate.fetchedAt ?? generatedAt ?? null;
-          const age = formatRelativeAge(isoDate);
-          const exactDate = formatExactDate(isoDate);
+          const meta = formatOfficialMeta({
+            source: rate.source,
+            asOf: rate.asOf,
+            referenceIso: generatedAt ?? null,
+          });
+
+          const valueDateLong = formatCaracasDateLong(rate.asOf);
+          const fetchedLong = formatExactDate(rate.fetchedAt, "America/Caracas");
+          const titleAttr = [
+            valueDateLong ? `Fecha valor: ${valueDateLong}` : null,
+            fetchedLong ? `Consultada: ${fetchedLong}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined;
+
           return (
             <div key={key} className="rate-row">
               <span className="rate-row-label">{title}</span>
@@ -52,7 +60,7 @@ export function RatesTransparency({
                   <span>{rate.ask ? formatRate(rate.ask) : "---"}</span>
                 </div>
                 <div className="rate-row-meta">
-                  {formatSourceLabel(rate.source)} · <span title={exactDate}>{age}</span>
+                  <span title={titleAttr}>{meta}</span>
                 </div>
               </div>
             </div>

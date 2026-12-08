@@ -15,5 +15,13 @@
 			"binding": "RATES_KV",
 			"id": "3af2f761b41c43b790fe0222cb0d2985"
 		}
-	]
+	],
+	"previews": {
+		"kv_namespaces": [
+			{
+				"binding": "RATES_KV",
+				"id": "df64df43d5c94a43845bc511ccbde52e"
+			}
+		]
+	}
 }
