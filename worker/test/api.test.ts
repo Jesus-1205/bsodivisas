@@ -88,3 +88,38 @@ describe("GET /api/rates", () => {
     expect(body.error.code).toBe("RATES_UNAVAILABLE");
   });
 });
+
+describe("CORS para consumidores externos", () => {
+  it("agrega Access-Control-Allow-Origin a GET /api/health", async () => {
+    const response = await createApp().request("/api/health", {
+      headers: { Origin: "https://example.com" },
+    });
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  it("responde el preflight OPTIONS de /api/rates", async () => {
+    const response = await createApp().request("/api/rates", {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://example.com",
+        "Access-Control-Request-Method": "GET",
+      },
+    });
+    expect(response.status).toBe(204);
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.get("access-control-allow-methods")).toBe("GET");
+  });
+
+  it("mantiene CORS en la respuesta 503", async () => {
+    const fetchFn = (async () => {
+      throw new Error("down");
+    }) as unknown as typeof fetch;
+    const response = await createApp({ fetchFn, now: () => T0 }).request(
+      "/api/rates",
+      { headers: { Origin: "https://example.com" } },
+      { RATES_KV: memoryKv() },
+    );
+    expect(response.status).toBe(503);
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+  });
+});
