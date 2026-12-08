@@ -15,7 +15,7 @@
 - No se compra dominio: web en `https://bsodivisas.pages.dev`, API en `https://bsodivisas.jb1602.workers.dev`.
 - El Worker sigue en `worker/`; no importa nada de `web/` y no añade dependencias de runtime.
 - El contrato no cambia: `GET /api/rates`, `GET /api/health`, mismo JSON, `Cache-Control: no-store`, KV `rates:snapshot:v1`.
-- CORS `*` para `GET` y `OPTIONS`; la API es pública de solo lectura, sin auth.
+- CORS `*` para `GET`; el preflight `OPTIONS` lo responde el middleware. La API es pública de solo lectura, sin auth.
 - La web conserva su respaldo offline en `localStorage`.
 - Pages compila con Node 24 (Vite 8 exige Node 20.19+ o 22.12+).
 - Todos los tests, typechecks y builds deben pasar antes de cada commit.
@@ -41,6 +41,8 @@
 - Consumes: `createApp()` existente.
 - Produces: respuestas de `/api/*` con `Access-Control-Allow-Origin: *`; preflight `OPTIONS` con `204`.
 
+> CORS no habilita métodos de escritura: es lo que permite que el navegador lea una respuesta cross-origin. Sin `Access-Control-Allow-Origin`, el `GET` desde Pages falla aunque el Worker responda `200`. `allowMethods` solo se anuncia en el preflight, por eso se limita a `GET`.
+
 - [ ] **Step 1: Escribir los tests de CORS**
 
 Añade al final de `worker/test/api.test.ts`:
@@ -64,7 +66,7 @@ describe("CORS para consumidores externos", () => {
     });
     expect(response.status).toBe(204);
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
-    expect(response.headers.get("access-control-allow-methods")).toContain("GET");
+    expect(response.headers.get("access-control-allow-methods")).toBe("GET");
   });
 
   it("mantiene CORS en la respuesta 503", async () => {
@@ -103,7 +105,7 @@ import { cors } from "hono/cors";
     "*",
     cors({
       origin: "*",
-      allowMethods: ["GET", "OPTIONS"],
+      allowMethods: ["GET"],
       maxAge: 86400,
     }),
   );

@@ -31,7 +31,7 @@ La app necesita una URL presentable sin comprar dominio, y el Worker de tasas de
 | API | Worker `bsodivisas` API-only | `https://bsodivisas.jb1602.workers.dev` |
 | Datos | KV `RATES_KV` (prod) y `RATES_KV_preview` | — |
 
-La web llama a `VITE_API_BASE_URL` (default hardcodeado al Worker; en desarrollo usa `/api` con el proxy de Vite). El Worker responde CORS `*` para `GET`/`OPTIONS`. Sin auth: son tasas públicas de solo lectura.
+La web llama a `VITE_API_BASE_URL` (default hardcodeado al Worker; en desarrollo usa `/api` con el proxy de Vite). El Worker responde CORS `*` para `GET`; el preflight `OPTIONS` lo maneja el middleware. Sin auth: son tasas públicas de solo lectura.
 
 ## Decisiones
 
