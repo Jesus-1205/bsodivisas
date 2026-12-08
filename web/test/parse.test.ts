@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidPositiveRate, parseDecimalInput } from "../src/lib/parse";
+import { isValidPositiveRate, parseDecimalInput, parseVenezuelanAmount } from "../src/lib/parse";
 
 describe("parseDecimalInput", () => {
   it("acepta enteros, decimales con punto o coma y cero", () => {
@@ -23,6 +23,25 @@ describe("parseDecimalInput", () => {
     expect(parseDecimalInput("NaN")).toBeNull();
     expect(parseDecimalInput("Infinity")).toBeNull();
     expect(parseDecimalInput("9999999999999")).toBeNull();
+  });
+});
+
+describe("parseVenezuelanAmount", () => {
+  it("acepta separadores de miles con punto y coma decimal", () => {
+    expect(parseVenezuelanAmount("3.500")).toBe(3500);
+    expect(parseVenezuelanAmount("3.500,50")).toBe(3500.5);
+    expect(parseVenezuelanAmount("3,5")).toBe(3.5);
+    expect(parseVenezuelanAmount("3500")).toBe(3500);
+    expect(parseVenezuelanAmount(" 1.234.567,89 ")).toBe(1234567.89);
+  });
+
+  it("rechaza entradas ambiguas, vacías o desbordadas", () => {
+    expect(parseVenezuelanAmount("")).toBeNull();
+    expect(parseVenezuelanAmount("   ")).toBeNull();
+    expect(parseVenezuelanAmount("1.2.3")).toBeNull();
+    expect(parseVenezuelanAmount("abc")).toBeNull();
+    expect(parseVenezuelanAmount("-5")).toBeNull();
+    expect(parseVenezuelanAmount("9999999999999999999999")).toBeNull();
   });
 });
 

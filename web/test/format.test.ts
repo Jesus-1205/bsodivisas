@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatExactDate, formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../src/lib/format";
+import { caracasDateKey, formatCaracasDateShort, formatDivisa, formatEur, formatExactDate, formatPercent, formatRate, formatRelativeAge, formatUsd, formatVes } from "../src/lib/format";
 
 describe("formatters", () => {
   it("formatea USD", () => {
@@ -32,5 +32,27 @@ describe("formatters", () => {
     const formatted = formatExactDate("2026-11-27T04:00:00.000Z");
     expect(formatted).toBeDefined();
     expect(formatted).toContain("2026");
+  });
+
+  it("formatea fechas cortas en Caracas, no en la timezone del entorno", () => {
+    expect(formatCaracasDateShort("2026-12-08T04:00:00.000Z")).toBe("08/12");
+    expect(formatCaracasDateShort("2026-12-09T03:59:59.000Z")).toBe("08/12");
+    expect(formatCaracasDateShort("2026-12-09T04:00:00.000Z")).toBe("09/12");
+    expect(formatCaracasDateShort(null)).toBeNull();
+    expect(formatCaracasDateShort("nope")).toBeNull();
+  });
+
+  it("calcula la clave de fecha en Caracas (UTC-4 fijo)", () => {
+    expect(caracasDateKey("2026-12-08T04:00:00.000Z")).toBe("2026-12-08");
+    expect(caracasDateKey("2026-12-09T03:59:59.000Z")).toBe("2026-12-08");
+    expect(caracasDateKey("2026-12-09T04:00:00.000Z")).toBe("2026-12-09");
+    expect(caracasDateKey(null)).toBeNull();
+    expect(caracasDateKey("nope")).toBeNull();
+  });
+
+  it("formatea divisas EUR y USD", () => {
+    expect(formatEur(3.44)).toBe("EUR 3,44");
+    expect(formatDivisa(3.44, "EUR")).toBe("EUR 3,44");
+    expect(formatDivisa(3.44, "USD")).toBe("USD 3,44");
   });
 });
