@@ -32,7 +32,6 @@ export function createApp(deps: AppDeps = {}) {
     return c.json(result.body);
   });
 
-
   return app;
 }
 
