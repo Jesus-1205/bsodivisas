@@ -6,6 +6,7 @@ interface HeaderProps {
   generatedAt: UseRatesResult["generatedAt"];
   isRefreshing: UseRatesResult["isRefreshing"];
   onRefresh: UseRatesResult["refresh"];
+  onOpenCalculator: () => void;
 }
 
 function formatTimeShort(iso: string | null): string | null {
@@ -15,7 +16,7 @@ function formatTimeShort(iso: string | null): string | null {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-export function Header({ dataState, savedAt, generatedAt, isRefreshing, onRefresh }: HeaderProps) {
+export function Header({ dataState, savedAt, generatedAt, isRefreshing, onRefresh, onOpenCalculator }: HeaderProps) {
   const getStatusInfo = () => {
     const activeIso = generatedAt ?? savedAt;
     const activeTime = formatTimeShort(activeIso);
@@ -63,17 +64,41 @@ export function Header({ dataState, savedAt, generatedAt, isRefreshing, onRefres
           <span>{status.label}</span>
         </div>
       </div>
-      <button
-        type="button"
-        className="refresh-pill"
-        onClick={onRefresh}
-        disabled={isRefreshing}
-        aria-busy={isRefreshing}
-        aria-label="Actualizar tasas"
-      >
-        {isRefreshing && <span className="refresh-spinner" aria-hidden="true" />}
-        <span>{isRefreshing ? "Actualizando..." : "Refrescar"}</span>
-      </button>
+      <div className="header-actions">
+        <button
+          type="button"
+          className="icon-pill"
+          onClick={onOpenCalculator}
+          aria-label="Abrir calculadora rápida"
+          title="Calculadora rápida"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
+            <path d="M7.5 6.5h9M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="refresh-pill"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          aria-busy={isRefreshing}
+          aria-label="Actualizar tasas"
+        >
+          {isRefreshing && <span className="refresh-spinner" aria-hidden="true" />}
+          <span>{isRefreshing ? "Actualizando..." : "Refrescar"}</span>
+        </button>
+      </div>
     </header>
   );
 }

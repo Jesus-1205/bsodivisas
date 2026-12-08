@@ -31,7 +31,8 @@ describe("App Integration", () => {
 
     fireEvent.change(amountInput, { target: { value: "100" } });
 
-    expect(screen.getByText(/CONVIENE PAGAR BOLÍVARES/i)).toBeInTheDocument();
+    expect(screen.getByText(/CONVIENE PAGAR/i)).toBeInTheDocument();
+    expect(screen.getByText("BOLÍVARES")).toBeInTheDocument();
     expect(screen.getByText("USD 85,46")).toBeInTheDocument();
     expect(screen.getByText(/Frente a .* en divisas/i)).toBeInTheDocument();
 
@@ -98,5 +99,25 @@ describe("App Integration", () => {
 
     expect(screen.getByLabelText(/Limpiar precio en BCV/i)).toHaveAttribute("tabindex", "-1");
     expect(screen.getByLabelText(/Limpiar precio en Divisa/i)).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("abre la calculadora desde el header y usa las tasas cargadas", async () => {
+    vi.spyOn(api, "fetchRates").mockResolvedValue(mockResponse);
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/En vivo/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Abrir calculadora rápida/i }),
+    );
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Monto en divisa/i), {
+      target: { value: "3,5" },
+    });
+    expect(screen.getByText("3.242,26 Bs")).toBeInTheDocument();
   });
 });
