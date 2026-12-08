@@ -160,4 +160,22 @@ describe("CalculatorContent", () => {
     );
     expect(screen.getByRole("button", { name: "Paralelo" })).toBeDisabled();
   });
+
+  it("esconde el teclado al dar Enter en el input (blur del campo)", () => {
+    render(<CalculatorContent rates={rates} referenceIso={REF} />);
+    const input = screen.getByLabelText(/Monto en divisa/i);
+    input.focus();
+    expect(input).toHaveFocus();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input).not.toHaveFocus();
+  });
+
+  it("usa enterKeyHint done para que el botón del teclado diga Listo", () => {
+    render(<CalculatorContent rates={rates} referenceIso={REF} />);
+    expect(screen.getByLabelText(/Monto en divisa/i)).toHaveAttribute(
+      "enterkeyhint",
+      "done",
+    );
+  });
 });

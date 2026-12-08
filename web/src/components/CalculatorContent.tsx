@@ -141,6 +141,7 @@ export function CalculatorContent({
               className="calculator-input"
               type="text"
               inputMode="decimal"
+              enterKeyHint="done"
               autoComplete="off"
               placeholder="0,00"
               aria-label={
@@ -148,6 +149,13 @@ export function CalculatorContent({
               }
               value={rawAmount}
               onChange={(event) => setRawAmount(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  // En móvil, Enter/Listo del teclado virtual cierra el teclado
+                  event.preventDefault();
+                  (event.target as HTMLInputElement).blur();
+                }
+              }}
             />
           </div>
 
