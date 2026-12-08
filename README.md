@@ -6,20 +6,38 @@ Comparador rápido para caja: con un precio en bolívares (BCV) y un precio en d
 - Tasas cacheadas en KV (Worker) y respaldo local en el navegador (`localStorage`) para seguir funcionando si la API falla.
 - PWA instalable: manifest, íconos y metadatos de tema.
 
-## Estructura
+## Arquitectura
+
+La web y la API se despliegan por separado:
+
+| Parte | Carpeta | Destino | URL |
+| --- | --- | --- | --- |
+| Web estática (Vite + React) | `web/` | Cloudflare Pages | https://bsodivisas.pages.dev |
+| API (Hono + Workers + KV) | `worker/` | Cloudflare Workers | https://bsodivisas.jb1602.workers.dev |
 
 ```
 web/            Vite + React + TypeScript (UI, cálculo, persistencia local, activos PWA)
 worker/         Hono + Cloudflare Workers + KV (fuentes de tasas y snapshot)
-wrangler.jsonc  Worker: assets de web/dist, ruteo /api/* y binding KV
+wrangler.jsonc  Worker API-only: binding KV, sin assets estáticos
 ```
 
-API del Worker:
+El Worker ya no sirve la web: su raíz (`https://bsodivisas.jb1602.workers.dev/`) responde `404`. La web consume la API por `fetch` cross-origin.
+
+## API
 
 - `GET /api/health` → `{ "ok": true }`
 - `GET /api/rates` → `officialUsd`, `officialEur`, `parallel` y `meta.cached` / `meta.degraded`. Si no hay tasas utilizables responde `503` con `RATES_UNAVAILABLE`.
 
 Fuentes: DolarApi (USD/EUR BCV) y CriptoYa (paralelo/Binance).
+
+El API es público y de solo lectura: no hay autenticación. CORS responde `Access-Control-Allow-Origin: *` para `GET` (el preflight `OPTIONS` devuelve `204` con `Access-Control-Allow-Methods: GET`). No se anuncian métodos de escritura.
+
+Ejemplo de consumo desde otro proyecto:
+
+```ts
+const res = await fetch("https://bsodivisas.jb1602.workers.dev/api/rates");
+const data = await res.json();
+```
 
 ## Comandos locales
 
@@ -47,24 +65,43 @@ pnpm --filter rate-comparator-worker typecheck
 pnpm --filter rate-comparator-worker deploy
 ```
 
-Flujo completo: worker en una terminal y web en otra. Para desplegar, compila la web primero (Wrangler publica `web/dist` como assets):
+En desarrollo la web usa `/api/rates` por ruta relativa y Vite lo proxya a `http://localhost:8787`, así que no hay CORS de por medio. En producción usa `https://bsodivisas.jb1602.workers.dev` por defecto.
+
+## Despliegue
+
+Primero la API y después la web:
 
 ```bash
-pnpm --filter web build
-pnpm --filter rate-comparator-worker deploy
+# 1. API
+pnpm --filter rate-comparator-worker run deploy
+
+# 2. Web (build + deploy a Pages por CLI)
+pnpm run deploy:web
 ```
+
+`deploy:web` compila `web/` y publica `web/dist` en el proyecto Pages `bsodivisas` (rama `master`).
+
+También se puede conectar el proyecto Pages a Git para deploys automáticos desde `master`:
+
+- Build command: `pnpm --filter web build`
+- Build output directory: `web/dist`
+- Root directory: `/`
+
+> Un proyecto Pages creado por Direct Upload (CLI) no se puede convertir después en proyecto conectado a Git desde la API: hay que crearlo de nuevo desde el dashboard. Si vas a usar Git, crea el proyecto conectado desde el inicio.
 
 ## Variables y bindings
 
 | Clave | Dónde | Uso |
 | --- | --- | --- |
-| `RATES_KV` | `wrangler.jsonc` → `kv_namespaces[].binding` | Snapshot de tasas (`rates:snapshot:v1`, TTL 30 días) |
-| `name` | `wrangler.jsonc` | Proyecto/Worker: `bsodivisas` |
+| `RATES_KV` | `wrangler.jsonc` → `kv_namespaces` | Snapshot de tasas en producción (`rates:snapshot:v1`, TTL 30 días) |
+| `RATES_KV` | `wrangler.jsonc` → `previews.kv_namespaces` | KV separado para previews del Worker |
+| `name` | `wrangler.jsonc` | Worker: `bsodivisas` |
+| `NODE_VERSION` | Pages → Environment variables | `24` |
+| `VITE_API_BASE_URL` | Pages → Environment variables (opcional) | URL del API; por defecto `https://bsodivisas.jb1602.workers.dev` |
 
-El repo trae `id: "LOCAL_DEV_KV_ID"` para desarrollo local. Para producción, crea la namespace y copia el id real:
+No hay secretos: las fuentes son públicas y el frontend solo lee tasas.
 
-```bash
-pnpm --filter rate-comparator-worker exec wrangler kv namespace create RATES_KV
-```
+## Notas
 
-No hay secretos ni variables de entorno: las fuentes son públicas y el frontend llama a `/api/rates` por ruta relativa.
+- Una PWA instalada desde el origen viejo (`bsodivisas.jb1602.workers.dev`) no migra sola: hay que reinstalarla desde `https://bsodivisas.pages.dev`.
+- El snapshot KV (`rates:snapshot:v1`) y el respaldo en `localStorage` se mantienen igual que antes.
