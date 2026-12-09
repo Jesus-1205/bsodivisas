@@ -6,6 +6,9 @@ node_modules/
 dist/
 build/
 
+# TypeScript generated info
+web/tsconfig.vitest.tsbuildinfo
+
 # Cloudflare Workers & Wrangler
 .wrangler/
 .superpowers/
