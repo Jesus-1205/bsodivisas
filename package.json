@@ -7,6 +7,7 @@
     "build": "pnpm --filter web build",
     "deploy": "pnpm --filter rate-comparator-worker run deploy",
     "preview": "pnpm --filter rate-comparator-worker exec wrangler preview",
+    "deploy:web": "pnpm --filter web build && pnpm --filter rate-comparator-worker exec wrangler pages deploy ../web/dist --project-name bsodivisas --branch master --commit-dirty=true",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

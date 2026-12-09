@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { createRatesService } from "./services/rates";
 import type { KVStore } from "./types";
 
@@ -14,6 +15,15 @@ export interface AppDeps {
 export function createApp(deps: AppDeps = {}) {
   const rates = createRatesService();
   const app = new Hono<{ Bindings: Env }>();
+
+  app.use(
+    "*",
+    cors({
+      origin: "*",
+      allowMethods: ["GET"],
+      maxAge: 86400,
+    }),
+  );
 
   app.get("/api/health", (c) => c.json({ ok: true }));
 
