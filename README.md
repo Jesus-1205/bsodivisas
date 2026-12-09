@@ -1,14 +1,16 @@
 # Bs o Divisas — Comparador de Pagos
 
-Comparador rápido para caja: con un precio en bolívares (BCV) y un precio en divisa (USD/USDT), calcula cuál conviene pagar usando la tasa oficial del BCV y la tasa paralelo/Binance.
+Compara si conviene pagar en bolívares o en divisas usando la tasa oficial del BCV y la tasa paralelo/Binance. El veredicto siempre se muestra en USD, con el ahorro estimado en USD y su equivalente en Bs.
 
-- Veredicto siempre en USD, con ahorro estimado en USD y su equivalente en Bs.
+Además de la comparación principal, la app incluye una **calculadora rápida offline** para convertir montos entre divisa y bolívares sin depender de la red, usando las tasas cacheadas.
+
 - Tasas cacheadas en KV (Worker) y respaldo local en el navegador (`localStorage`) para seguir funcionando si la API falla.
 - PWA instalable: manifest, íconos y metadatos de tema.
+- La web y la API se despliegan de forma independiente.
 
 ## Arquitectura
 
-La web y la API se despliegan por separado:
+La web (PWA estática) y la API (Worker) son proyectos separados:
 
 | Parte | Carpeta | Destino | URL |
 | --- | --- | --- | --- |
@@ -23,14 +25,23 @@ wrangler.jsonc  Worker API-only: binding KV, sin assets estáticos
 
 El Worker ya no sirve la web: su raíz (`https://bsodivisas.jb1602.workers.dev/`) responde `404`. La web consume la API por `fetch` cross-origin.
 
+## Uso de la web
+
+1. Abre https://bsodivisas.pages.dev.
+2. Elige el par a comparar (USD BCV, EUR BCV o Bs) y el sentido (divisa → Bs o Bs → divisa).
+3. Ingresa un monto: el veredicto aparece al instante indicando cuál conviene pagar.
+4. La calculadora rápida (drawer) funciona offline con las tasas cacheadas.
+
 ## API
 
+La API es pública, de solo lectura y sin autenticación. CORS responde `Access-Control-Allow-Origin: *` para `GET` (el preflight `OPTIONS` devuelve `204` con `Access-Control-Allow-Methods: GET`). No se anuncian métodos de escritura.
+
+Endpoints:
+
 - `GET /api/health` → `{ "ok": true }`
-- `GET /api/rates` → `officialUsd`, `officialEur`, `parallel` y `meta.cached` / `meta.degraded`. Si no hay tasas utilizables responde `503` con `RATES_UNAVAILABLE`.
+- `GET /api/rates` → `officialUsd`, `officialEur` y `parallel` con `meta.cached` / `meta.degraded`. Si no hay tasas utilizables responde `503` con `RATES_UNAVAILABLE`.
 
 Fuentes: DolarApi (USD/EUR BCV) y CriptoYa (paralelo/Binance).
-
-El API es público y de solo lectura: no hay autenticación. CORS responde `Access-Control-Allow-Origin: *` para `GET` (el preflight `OPTIONS` devuelve `204` con `Access-Control-Allow-Methods: GET`). No se anuncian métodos de escritura.
 
 Ejemplo de consumo desde otro proyecto:
 
